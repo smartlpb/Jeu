@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Terra Prime RPG</title>
+<style>
+body {
+    margin:0;
+    background:black;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+canvas {
+    image-rendering: pixelated;
+    border:4px solid white;
+}
+</style>
+</head>
+<body>
+
+<canvas id="game" width="512" height="512"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const tileSize = 32;
+const mapSize = 16;
+
+let keys = {};
+
+document.addEventListener("keydown", e => keys[e.key.toLowerCase()] = true);
+document.addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
+
+let player = {
+    x: 5,
+    y: 5,
+    hp: 100,
+    color: "blue"
+};
+
+let monster = {
+    x: 10,
+    y: 8,
+    hp: 50,
+    color: "red"
+};
+
+function drawMap() {
+    for(let y=0;y<mapSize;y++){
+        for(let x=0;x<mapSize;x++){
+            ctx.fillStyle = (x+y)%2==0 ? "#2d6a4f" : "#1b4332";
+            ctx.fillRect(x*tileSize, y*tileSize, tileSize, tileSize);
+        }
+    }
+}
+
+function drawEntity(entity){
+    ctx.fillStyle = entity.color;
+    ctx.fillRect(entity.x*tileSize, entity.y*tileSize, tileSize, tileSize);
+}
+
+function update(){
+    if(keys["z"] || keys["w"]) player.y--;
+    if(keys["s"]) player.y++;
+    if(keys["q"] || keys["a"]) player.x--;
+    if(keys["d"]) player.x++;
+
+    player.x = Math.max(0, Math.min(mapSize-1, player.x));
+    player.y = Math.max(0, Math.min(mapSize-1, player.y));
+
+    // Collision combat
+    if(player.x === monster.x && player.y === monster.y){
+        monster.hp -= 10;
+        player.hp -= 5;
+    }
+}
+
+function drawUI(){
+    ctx.fillStyle="white";
+    ctx.fillText("HP Joueur: " + player.hp, 10, 20);
+    ctx.fillText("HP Monstre: " + monster.hp, 10, 40);
+}
+
+function gameLoop(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    drawMap();
+    drawEntity(player);
+    if(monster.hp>0) drawEntity(monster);
+    update();
+    drawUI();
+    requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+
+</body>
+</html>
